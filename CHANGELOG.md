@@ -18,7 +18,7 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
-## [2.0.0] - \<date\>
+## [2.0.0] - 2026-12-30
 
 - Breaking change: Obsidian 1.8.7 or later is required.
 - The public API stays the same.
