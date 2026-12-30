@@ -18,6 +18,14 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
+## [2.0.1] - 2026-12-30
+
+- No functional changes.
+
+### Added
+
+- The README shows the lowest supported version of Obsidian as a badge (#5).
+
 ## [2.0.0] - 2026-12-30
 
 - Breaking change: Obsidian 1.8.7 or later is required.
