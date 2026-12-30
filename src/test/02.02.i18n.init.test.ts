@@ -3,6 +3,7 @@ import path from "path";
 
 import { I18NService } from "../lib/i18n";
 import { I18NResourcesByLang, I18NKeyMap } from "../lib/types";
+import { setLanguage } from "./__mocks__/obsidian";
 
 // Mock I18NKeyMap for testing
 declare module "../lib/types" {
@@ -31,7 +32,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
 
     // Reset singleton for each test
     (I18NService as any).singleton = null;
-    window.localStorage.clear?.();
+    setLanguage();
   });
 
   describe("Testing static method init", () => {  
@@ -60,13 +61,14 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
   });
 
   describe("Testing i18n translate function returned from init", () => {  
-    test("translation respects localStorage language", () => {
+    test("translation respects the language of Obsidian", () => {
       const t = I18NService.init({ resources: en });
-      window.localStorage.setItem("language", "de");
+      setLanguage("de");
       expect(t("settings.header")).toBe("Einstellungen");
     });
 
-    test("translation falls back to init fallbackLanguage if localStorage missing", () => {
+    test("translation falls back to init fallbackLanguage if the language is empty", () => {
+      setLanguage("");
       const t = I18NService.init({
         resources: en,
         fallbackLanguage: "de",
@@ -95,7 +97,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
 
       vi.doMock("../lib/i18n.internal", () => ({
         getAppLocale: () => "de",
-        getBrowserLocale: () => "en",
+        getObsidianLanguage: () => "en",
         resolveFallback: (r: any) => Object.keys(r)[0],
       }));
 
@@ -108,12 +110,12 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
       vi.doUnmock("../lib/i18n.internal");
     });
 
-    test("translation falls back to browser locale when no app is set", async () => {
+    test("translation uses the language of Obsidian when no app is set", async () => {
       vi.resetModules();
 
       vi.doMock("../lib/i18n.internal", () => ({
         getAppLocale: () => "de",
-        getBrowserLocale: () => "en",
+        getObsidianLanguage: () => "en",
         resolveFallback: (r: any) => Object.keys(r)[0],
       }));
 

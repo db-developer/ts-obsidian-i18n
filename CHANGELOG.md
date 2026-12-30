@@ -18,6 +18,20 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
+## [2.0.0] - \<date\>
+
+- Breaking change: Obsidian 1.8.7 or later is required.
+- The public API stays the same.
+
+### Changed
+
+- The language is read with `getLanguage()`, the public function of Obsidian,
+  no longer from the localStorage (#2). If no language is configured in Obsidian,
+  the texts now follow the language of the system, like Obsidian itself; so far,
+  the fallback language of the plugin was used.
+- The lowest supported version of Obsidian is 1.8.7 instead of 1.5.0, because
+  `getLanguage()` is not available before (#2).
+
 ## [1.0.2] - 2026-01-10
 
 - Code refactoring to improve separation of concerns and clarity.

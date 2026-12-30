@@ -4,6 +4,7 @@ import path from "path";
 
 import { I18NService } from "../lib/i18n";
 import type { I18NResourcesByLang } from "../lib/types";
+import { setLanguage } from "./__mocks__/obsidian";
 
 // Mock I18NKeyMap for testing
 declare module "../lib/types" {
@@ -29,7 +30,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
     afterEach(() => {
       // Reset singleton for each test
       (I18NService as any).singleton = null;
-      window.localStorage.clear?.();
+      setLanguage();
     });
 
     test("init returns a callable translation function", () => {
@@ -53,16 +54,16 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
       expect(() => I18NService.init({ resources: {} })).toThrowError(/Missing i18n resources/);
     });
 
-    test("translation respects localStorage language", () => {
+    test("translation respects the language of Obsidian", () => {
       const t = I18NService.init({ resources });
-      window.localStorage.setItem("language", "de");
+      setLanguage("de");
       expect(t("settings.header")).toBe("Einstellungen");
       expect(t("settings.table.header.prefix")).toBe("Präfix");
     });
 
-    test("translation falls back to init fallbackLanguage if localStorage language is missing in resources", () => {
+    test("translation falls back to init fallbackLanguage if the language of Obsidian is missing in resources", () => {
       const t = I18NService.init({ resources, fallbackLanguage: "de" });
-      window.localStorage.setItem("language", "fr"); // non-existent language
+      setLanguage("fr"); // non-existent language
       expect(t("settings.header")).toBe("Einstellungen"); // fallbackLanguage = "de"
       expect(t("settings.table.header.prefix")).toBe("Präfix");
     });
@@ -70,7 +71,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
     test("translation falls back to DEFAULT_FALLBACK_LANGUAGE if both requested and fallback are missing", () => {
       const partialResources: I18NResourcesByLang = { en: resources.en };
       const t = I18NService.init({ resources: partialResources, fallbackLanguage: "fr" });
-      window.localStorage.setItem("language", "fr"); // non-existent language
+      setLanguage("fr"); // non-existent language
       expect(t("settings.header")).toBe("Settings"); // DEFAULT_FALLBACK_LANGUAGE = "en"
       expect(t("settings.table.header.prefix")).toBe("Prefix");
     });

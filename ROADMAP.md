@@ -12,7 +12,7 @@ The roadmap is intentionally lightweight and pragmatic.
 - Stable `I18NService` singleton
 - Type-safe translation keys via `I18NKeyMap`
 - Compile-time checking of translation resources
-- LocalStorage language selection
+- Language of Obsidian, determined with `getLanguage()`
 - Default fallback language handling
 - Fully bundled, no runtime dependencies
 - Comprehensive unit test coverage
@@ -38,7 +38,7 @@ The roadmap is intentionally lightweight and pragmatic.
     - `I18NService.init()` → the only entry point
     - Translation function → stable, immutable, returns consistent results
   - All helper functions are internal
-    - `getLanguage()`, `_i18n`, `getAppLocale()`, `getBrowserLocale()` → private
+    - `getLanguage()`, `_i18n`, `getAppLocale()`, `getObsidianLanguage()` → private
     - No helper is inadvertently exposed in the public interface
   - Invariants are guaranteed
     - Fallback language is always present
@@ -73,7 +73,7 @@ The roadmap is intentionally lightweight and pragmatic.
     - Basic setup with `I18NService.init()` and `app` injection
     - Type-safe translation keys using `I18NKeyMap` and resource objects
     - Translation function usage across multiple plugin files
-    - Demonstrates fallback logic (LocalStorage, browser, Rollup fallback)
+    - Demonstrates fallback logic (language of Obsidian, Rollup fallback)
     - Dynamic language switching example
 
 - ✅ Document recommended Rollup configurations for `__PLUGIN_FALLBACK_LANGUAGE__` (since 1.0.2)
@@ -98,7 +98,7 @@ The roadmap is intentionally lightweight and pragmatic.
 
 - ✅ Optional runtime language switcher (since 1.0.2)
   - Achieved via dynamic evaluation in `getLanguage()` at each translation call
-  - Language is determined at runtime from Obsidian app locale or browser/localStorage
+  - Language is determined at runtime from the locale of the vault or the language of Obsidian
   - No additional switcher needed; translation function reacts automatically to environment changes
   - Ensures that the i18n service always provides the **desired language** for the user
 - ❌~~Consider explicit API for runtime language changes~~ Not of interest.

@@ -1,6 +1,6 @@
 import      { App                  } from "obsidian";
 import      { getAppLocale,
-              getBrowserLocale,
+              getObsidianLanguage,
               resolveFallback      } from "./i18n.internal";
 import type { I18NResourcesByLang, 
               I18NKey              } from "./types";
@@ -210,20 +210,14 @@ export class I18NService<T extends Record<string, true>> {
    * without further fallback handling.
    *
    * Context and rationale:
-   * - Obsidian is an Electron-based application and therefore always runs within a
-   *   Chromium environment.
-   * - There is no single, stable, or officially documented API for reliably determining
-   *   the language configured in Obsidian across versions.
-   * - Historically, different approaches have been required to infer the effective
-   *   locale, and not all of them are consistently available.
-   * - For this reason, locale detection is intentionally implemented as a *layered
-   *   heuristic* rather than as a strict environment distinction.
+   * - Since version 1.8.7, Obsidian offers `getLanguage()` to determine its language.
+   * - A locale in the configuration of the vault takes precedence over it.
    *
    * Resolution order:
    * 1. If an Obsidian application instance (`this.app`) is available, the locale inferred
    *    from Obsidian-specific configuration is used (`getAppLocale`).
-   * 2. If this is unavailable or inconclusive, the runtime locale inferred from the
-   *    Chromium environment is used (`getBrowserLocale`).
+   * 2. If this is unavailable or inconclusive, the language of Obsidian is used
+   *    (`getObsidianLanguage`).
    * 3. If no locale can be determined, the provided `fallback` parameter is returned.
    *    This fallback language is guaranteed to exist because it is resolved and validated
    *    during plugin initialization.
@@ -247,7 +241,7 @@ export class I18NService<T extends Record<string, true>> {
   private getLanguage(fallback:string): string {
     // die fallback language wird während der initialisierung ermittelt und ist garantiert vorhanden
     // deshalb ist sie die erste wahl, wenn alle anderen ermittlungen fehlschlagen
-    let language = getBrowserLocale();
+    let language = getObsidianLanguage();
         language = ( this.app ? getAppLocale(this.app) : language) ?? language;
     return language ?? fallback;
   }
