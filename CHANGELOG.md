@@ -12,7 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- No changes yet
+- README: the badge shows Obsidian 1.14.4, the version the library is developed with (#7).
 
 ### Fixed
 
