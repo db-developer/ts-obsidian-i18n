@@ -10,8 +10,9 @@ const resources = {
 import { App                       } from "obsidian";
 import { DEFAULT_FALLBACK_LANGUAGE } from "../lib/config";       
 import { getAppLocale,
-         getBrowserLocale,
+         getObsidianLanguage,
          resolveFallback           } from "../lib/i18n.internal";
+import { setLanguage               } from "./__mocks__/obsidian";
 
 // Vitest/Jest helpers to mock global constant
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -57,54 +58,28 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
     });
   });
 
-  describe("getBrowserLocale()", () => {
-    // Backup original localStorage
-    let originalLocalStorage: Storage;
+  describe("getObsidianLanguage()", () => {
+    afterEach(() => { setLanguage(); });
 
-    beforeEach(() => {
-      // Backup the real localStorage
-      originalLocalStorage = window.localStorage;
-
-      // Mock localStorage with vi.fn()
-      const store: Record<string, string> = {};
-      Object.defineProperty(window, "localStorage", {
-        value: {
-          getItem: vi.fn((key: string) => store[key] ?? null),
-          setItem: vi.fn((key: string, value: string) => (store[key] = value)),
-          removeItem: vi.fn((key: string) => delete store[key]),
-          clear: vi.fn(() => Object.keys(store).forEach(k => delete store[k])),
-          key: vi.fn((index: number) => Object.keys(store)[index] ?? null),
-          length: Object.keys(store).length,
-        },
-        configurable: true,
-      });
+    test.each([
+      ["de",      "de"],
+      ["en",      "en"],
+      ["pt-BR",   "pt"],
+      ["zh-Hans", "zh"]
+    ])("reduces the language %s to %s", (language, expected) => {
+      setLanguage(language);
+      expect(getObsidianLanguage()).toBe(expected);
     });
 
-    afterEach(() => {
-      // Restore the original localStorage
-      Object.defineProperty(window, "localStorage", { value: originalLocalStorage });
+    test("returns null for an empty language", () => {
+      setLanguage("");
+      expect(getObsidianLanguage()).toBeNull();
     });
 
-    test("returns null if localStorage has no 'language' key", () => {
-      expect(getBrowserLocale()).toBeNull();
-    });
-
-    test("returns base language if stored language has no region", () => {
+    test("does not read the localStorage", () => {
       window.localStorage.setItem("language", "de");
-      expect(getBrowserLocale()).toBe("de");
-    });
-
-    test("returns primary language subtag if stored language includes region", () => {
-      window.localStorage.setItem("language", "en-US");
-      expect(getBrowserLocale()).toBe("en");
-
-      window.localStorage.setItem("language", "zh-Hans");
-      expect(getBrowserLocale()).toBe("zh");
-    });
-
-    test("handles unexpected empty string gracefully", () => {
-      window.localStorage.setItem("language", "");
-      expect(getBrowserLocale()).toBeNull();
+      expect(getObsidianLanguage()).toBe("en");
+      window.localStorage.removeItem("language");
     });
   });
 

@@ -56,7 +56,7 @@ npm install ts-obsidian-i18n
 **Peer dependency:**
 
 ```bash
-obsidian >= 1.5.0
+obsidian >= 1.8.7
 ```
 
 ---
@@ -193,8 +193,8 @@ console.log(I18N("settings.header")); // "Settings" or localized value
 console.log(I18N("settings.table.header.prefix")); // "Prefix" or localized value
 ```
 
-* Automatically uses language from `window.localStorage.getItem("language")`
-* Falls back to `fallbackLanguage` if missing
+* Automatically uses the language of Obsidian (`getLanguage()`)
+* Falls back to `fallbackLanguage` if there are no translations for this language
 * Falls back to default `"en"` if neither is present
 
 ---
@@ -239,10 +239,8 @@ export default {
 
 #### Dynamic language switching
 
-```ts
-window.localStorage.setItem("language", "de");
-console.log(i18n("settings.header")); 
-```
+The language is determined at every call of the translation function. When the
+language of Obsidian changes, the next call returns the text in the new language.
 
 #### Multi-file plugin
 

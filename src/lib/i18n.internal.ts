@@ -1,3 +1,4 @@
+import { getLanguage               } from "obsidian";
 import { PLUGIN_FALLBACK_LANGUAGE  } from "./config";
 import type { App                  } from "obsidian";
 import type { I18NResourcesByLang,
@@ -28,28 +29,25 @@ export function getAppLocale(app: App): string|null {
 }
 
 /**
- * Returns the browser language stored in localStorage, normalized to a base language code.
+ * Returns the language of Obsidian, normalized to a base language code.
  *
- * Chromium-based environments (including Obsidian) may persist the UI language
- * under the `language` key in `window.localStorage`, typically in BCP-47 format
- * (e.g. "de-DE", "en-US").
- *
- * The returned value is reduced to the primary language subtag (e.g. "de", "en").
+ * Obsidian returns its configured language. If none is configured, it returns the
+ * language of the system, or `en` if it does not support that language. The value
+ * can have a region or script (e.g. "pt-BR"); it is reduced to the primary
+ * language subtag (e.g. "pt").
  *
  * Note:
- * - Extracting this logic into a separate function allows easier adaptation,
- *   maintenance, and unit testing without affecting the main business logic.
+ * - `getLanguage()` needs Obsidian 1.8.7 or later.
  * - The call to this function is part of a "template method" pattern within
  *   the business logic, enabling a consistent high-level flow while delegating
  *   the retrieval details.
  *
  * @returns {string | null}
- *   The normalized base language code if present, otherwise `null` when no
- *   language information is stored.
+ *   The normalized base language code, or `null` if Obsidian returns an empty
+ *   language.
  */
-export function getBrowserLocale(): string|null {
-  const lang = window.localStorage.getItem("language");
-  return lang ? lang.split("-")[0] : null;
+export function getObsidianLanguage(): string|null {
+  return getLanguage().split("-")[0] || null;
 }
 
 /**
@@ -63,7 +61,7 @@ export function getBrowserLocale(): string|null {
  * 3. If none of the above are valid, an error is thrown indicating a misconfiguration.
  *
  * @param resources - The map of available translations, keyed by language code.
- * @param requested - The language requested by the user or system (e.g., from localStorage).
+ * @param requested - The language requested by the user or system (e.g., from Obsidian).
  * @returns The resolved language code present in the resources.
  * @throws Error if no valid fallback language is found.
  *
